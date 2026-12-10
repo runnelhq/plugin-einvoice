@@ -5,13 +5,13 @@ XRechnung, ZUGFeRD/Factur-X und Peppol BIS Billing in den XML-Syntaxen CII und U
 Pipelines, mit denselben Feldnamen für beide Syntaxen. Gebaut mit dem [Go-SDK](https://github.com/runnelhq/sdk-go).
 Es arbeitet nur lokal mit der XML – nichts wird gesendet, es braucht keine Connection.
 
-> **In Entwicklung.** Dieses Repository enthält bisher nur das Grundgerüst; die Bausteine kommen Schritt für Schritt
-> nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7). Ein Release gibt es noch nicht.
+> **In Entwicklung.** Die Bausteine kommen Schritt für Schritt nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7);
+> fertig ist `einvoice.detect`. Ein Release gibt es noch nicht.
 
 | | |
 |---|---|
 | Namensraum | `einvoice` |
-| Actions (geplant) | `einvoice.detect`, `einvoice.read`, `einvoice.check`, später `einvoice.view`, `einvoice.write` |
+| Actions | `einvoice.detect`; geplant: `einvoice.read`, `einvoice.check`, später `einvoice.view`, `einvoice.write` |
 | Transforms (geplant) | `einvoice.lines`, `einvoice.taxes` |
 | Runnel | ab 1.0 (`requires: ">=1.0"`) |
 | Lizenz | MIT |
@@ -62,6 +62,53 @@ Läuft Runnel als Windows-Dienst, zusätzlich mit `--service` in einer Konsole �
 **Update:** den Ordner `plugins/einvoice/` durch den Inhalt des neuen Archivs ersetzen und erneut
 `runnel plugins trust` ausführen. **Entfernen:** `runnel plugins untrust D:\flows --plugin einvoice`, dann den Ordner
 löschen.
+
+## Eingabe
+
+Alle Actions lesen die XML aus genau einer Quelle:
+
+| Feld | Inhalt |
+|---|---|
+| `path` | Datei, relativ zum Projektordner (oder absolut, auch UNC) |
+| `xml` | die XML als Text, z. B. aus `results.<id>.output` eines vorherigen Schritts |
+| `maxSize` | größtes Dokument in Bytes, Standard 10 MiB, höchstens 100 MiB |
+
+Abgelehnt werden mit klarer Meldung: PDF statt XML (Hinweis auf `pdf.attachments`), UTF-16 und andere Kodierungen als
+UTF-8 (ein BOM ist erlaubt), nicht wohlgeformtes XML, `<!DOCTYPE>`, zu große oder zu tief verschachtelte Dokumente.
+
+## Actions
+
+### `einvoice.detect` – Format erkennen
+
+Sagt, was für eine E-Rechnung ein XML-Dokument ist: Syntax (CII oder UBL), Dokument (Rechnung oder Gutschrift),
+Standard, Profil und Version. Unbekanntes wird klar gemeldet statt still falsch gelesen.
+
+```yaml
+- id: detect
+  type: einvoice.detect
+  with:
+    path: ${FILE}
+    failOnUnsupported: true   # Standard false: Ergebnis mit supported false und Grund in error
+```
+
+Ergebnis (`results.detect.output`):
+
+```json
+{"supported": true, "eInvoice": true, "syntax": "CII", "document": "Invoice", "typeCode": "380",
+ "standard": "XRechnung", "profile": "XRECHNUNG", "version": "3.0", "extension": false,
+ "specification": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+ "businessProcess": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0", "warnings": [], "error": ""}
+```
+
+| Standard | `profile` | `version` | Hinweis |
+|---|---|---|---|
+| XRechnung | `XRECHNUNG` | aus der Kennung, z. B. `3.0` | ältere (z. B. 2.3) und neuere als 3.0 mit Warnung; `extension: true` für die Extension der KoSIT |
+| ZUGFeRD/Factur-X | `MINIMUM`, `BASICWL`, `BASIC`, `EN16931`, `EXTENDED` | `2.0` bei ZUGFeRD 2.0, sonst leer (steht ab 2.1 nicht in der XML) | `MINIMUM` und `BASICWL` sind keine E-Rechnung (`eInvoice: false`, Warnung); bei `EXTENDED` liest das Plugin nur die Felder der EN 16931 |
+| Peppol BIS Billing | `PEPPOL` | z. B. `3.0` | |
+| andere Spezifikation nach EN 16931 | `EN16931` | leer | Warnung: wird als EN 16931 gelesen |
+
+`supported` ist `false` (Grund in `error`) für ZUGFeRD 1.0, andere Versionen von CII als D16B, Dokumente ohne oder mit
+unbekannter Kennung der Spezifikation (BT-24) und andere XML-Dokumente (z. B. eine Bestellung).
 
 ## Sicherheit
 

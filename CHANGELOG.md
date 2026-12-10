@@ -4,6 +4,11 @@
 
 ### Neu
 
+- `einvoice.detect` (E1): erkennt Syntax (CII, UBL), Dokument (Rechnung, Gutschrift), Standard (XRechnung,
+  ZUGFeRD/Factur-X, Peppol BIS Billing), Profil und Version einer E-Rechnung; meldet Profile, die keine E-Rechnung
+  sind (MINIMUM, BASIC WL), veraltete und unbekannte Versionen und nicht unterstützte Dokumente (z. B. ZUGFeRD 1.0).
+  Eingabe als Datei (`path`) oder Text (`xml`); sicheres Lesen ohne `<!DOCTYPE>` mit Grenzen für Größe, Tiefe und
+  Elemente; PDFs werden mit Hinweis auf `pdf.attachments` abgelehnt.
 - Grundgerüst des Plugins (E0): `einvoice.plugin.yaml` (Namensraum `einvoice`, `requires: ">=1.0"`), Programm mit
   SDK `v0.4.0` noch ohne Bausteine, Tests gegen Runnel, CI (Linux und Windows), Release-Archive mit Lizenzhinweisen,
   SBOM und Herkunftsnachweis.
