@@ -60,3 +60,8 @@ func checkGolden(t *testing.T, name string, results map[string]any) {
 		t.Errorf("results differ from %s; check the change and run go test . -run %s -update", golden, t.Name())
 	}
 }
+
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}

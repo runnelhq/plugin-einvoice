@@ -8,22 +8,19 @@ import (
 	"github.com/runnelhq/sdk-go/runneltest"
 )
 
-// TestReadGolden runs einvoice.read on every example in CII; testdata/golden/read-cii.json
-// holds the results.
+// TestReadGolden runs einvoice.read on every example; testdata/golden/read.json holds the
+// results.
 func TestReadGolden(t *testing.T) {
 	c := runneltest.Start(t, newPlugin())
 	results := map[string]any{}
 	for _, name := range examples(t) {
-		if !strings.HasSuffix(name, "_uncefact.xml") && !strings.HasPrefix(name, "samples/cii-") {
-			continue
-		}
 		raw, err := c.Execute("einvoice.read", map[string]any{"path": filepath.Join("testdata", filepath.FromSlash(name))})
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
 		results[name] = raw
 	}
-	checkGolden(t, "read-cii", results)
+	checkGolden(t, "read", results)
 }
 
 func TestReadAmounts(t *testing.T) {

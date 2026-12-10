@@ -6,8 +6,7 @@ Pipelines, mit denselben Feldnamen für beide Syntaxen. Gebaut mit dem [Go-SDK](
 Es arbeitet nur lokal mit der XML – nichts wird gesendet, es braucht keine Connection.
 
 > **In Entwicklung.** Die Bausteine kommen Schritt für Schritt nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7);
-> fertig sind `einvoice.detect` und `einvoice.read` (vorerst nur CII, UBL folgt mit E2b). Ein Release gibt es noch
-> nicht.
+> fertig sind `einvoice.detect` und `einvoice.read`. Ein Release gibt es noch nicht.
 
 | | |
 |---|---|
@@ -149,6 +148,9 @@ Auszug aus dem Ergebnis (`results.read.output`):
   mit `decimal()` weiterrechnen. Mit `amounts: number` kommen sie als Zahl (leere als `null`); dabei kann Runnel
   beim Rechnen runden.
 - **Daten** als `YYYY-MM-DD` (CII schreibt `YYYYMMDD`).
+- **CII und UBL** ergeben dieselben Felder; ein Test vergleicht alle Paare der Testsuite der KoSIT. Notizen der
+  XRechnung in UBL (`#AAI#Text`) werden in `subject` und `text` zerlegt; die Gläubiger-ID (BT-90, in UBL eine Kennung
+  des Verkäufers mit Schema `SEPA`) steht in `payment.directDebit.creditorId`.
 - **Skonto:** Zahlungsbedingungen in der Syntax der XRechnung (`#SKONTO#TAGE=14#PROZENT=2.00#`) stehen zusätzlich
   zerlegt in `payment.discounts`.
 - **Nicht unterstützte Dokumente** (siehe `einvoice.detect`): ohne `failOnUnsupported` ein Ergebnis mit leeren Feldern

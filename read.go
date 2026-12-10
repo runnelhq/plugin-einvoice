@@ -11,6 +11,7 @@ import (
 	"github.com/runnelhq/plugin-einvoice/internal/cii"
 	"github.com/runnelhq/plugin-einvoice/internal/detect"
 	"github.com/runnelhq/plugin-einvoice/internal/invoice"
+	"github.com/runnelhq/plugin-einvoice/internal/ubl"
 	"github.com/runnelhq/plugin-einvoice/internal/xmltree"
 )
 
@@ -57,8 +58,8 @@ func parse(call *runnel.Call, c detectConfig) (parsed, error) {
 	switch r.Syntax {
 	case detect.SyntaxCII:
 		out.invoice = cii.Read(root)
-	default:
-		return parsed{}, errors.New("reading the syntax " + r.Syntax + " is not supported yet")
+	case detect.SyntaxUBL:
+		out.invoice = ubl.Read(root)
 	}
 	return out, nil
 }
