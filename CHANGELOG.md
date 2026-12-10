@@ -4,6 +4,8 @@
 
 ### Neu
 
+- `einvoice.check` je Profil (E4b): Regeln der XRechnung (`BR-DE-*`, Unterpositionen der Extension `BR-DEX-02`/`03`),
+  IBAN-Prüfung (Code aus plugin-iban übernommen), MINIMUM/BASIC WL als „keine E-Rechnung“, Warnung bei EXTENDED.
 - `einvoice.check` (E4a): vereinfachte Prüfung nach EN 16931 mit den IDs der amtlichen Regeln – Pflichtangaben,
   Summen und Steuern, Regeln je Steuerkategorie, Nachkommastellen, Formate von Zahlen und Daten; Ergebnis mit `valid`,
   Anzahl der Fehler und Warnungen und den Meldungen (Regel, Schwere, BT, Pfad, Text); `failOnInvalid`.

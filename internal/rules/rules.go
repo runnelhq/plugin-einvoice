@@ -34,6 +34,9 @@ type Message struct {
 // Options are facts about the document that are not in the model.
 type Options struct {
 	Specification string // BT-24 as written
+	// Profile as einvoice.detect tells it: XRECHNUNG adds the rules of XRechnung, MINIMUM and
+	// BASICWL are no e-invoice, EXTENDED is checked like EN 16931.
+	Profile string
 	// Extension: the invoice uses the extension of XRechnung, whose own rules (BR-DEX-*)
 	// replace some of EN 16931, e.g. third party payments change the amount due.
 	Extension bool
@@ -54,6 +57,9 @@ func (c *checker) fail(rule, term, path, format string, args ...any) {
 // rules.
 func Check(inv *invoice.Invoice, o Options) []Message {
 	c := &checker{inv: inv, opt: o}
+	if !c.profile() {
+		return c.msgs
+	}
 	c.formats()
 	c.mandatory(o)
 	c.lines()
@@ -63,6 +69,9 @@ func Check(inv *invoice.Invoice, o Options) []Message {
 	c.totals()
 	c.decimals()
 	c.vat()
+	if o.Profile == ProfileXRechnung {
+		c.xrechnung()
+	}
 	return c.msgs
 }
 

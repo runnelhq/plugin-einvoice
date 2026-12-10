@@ -139,7 +139,11 @@ func period(n *xmltree.Node) invoice.Period {
 
 func payment(root *xmltree.Node) invoice.Payment {
 	var pay invoice.Payment
+	// BT-90 is an identifier of the seller, or of the payee if there is one, with scheme SEPA.
 	pay.DirectDebit.CreditorID = p.Value(root, "cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID[@schemeID=SEPA]")
+	if pay.DirectDebit.CreditorID == "" {
+		pay.DirectDebit.CreditorID = p.Value(root, "cac:PayeeParty/cac:PartyIdentification/cbc:ID[@schemeID=SEPA]")
+	}
 	for i, n := range p.All(root, "cac:PaymentMeans") {
 		if i == 0 {
 			pay.MeansCode = p.Value(n, "cbc:PaymentMeansCode")

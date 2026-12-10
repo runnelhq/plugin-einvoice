@@ -1991,7 +1991,7 @@
   },
   "samples/cii-creditnote.xml": {
     "valid": false,
-    "errors": 12,
+    "errors": 22,
     "warnings": 0,
     "messages": [
       {
@@ -2077,6 +2077,76 @@
         "term": "BT-29",
         "path": "seller",
         "text": "The seller needs an identifier, a legal registration identifier or a VAT identifier"
+      },
+      {
+        "rule": "BR-DE-15",
+        "severity": "error",
+        "term": "BT-10",
+        "path": "buyerReference",
+        "text": "Buyer reference (Leitweg-ID) is missing"
+      },
+      {
+        "rule": "BR-DE-3",
+        "severity": "error",
+        "term": "BT-37",
+        "path": "seller.address.city",
+        "text": "Seller city is missing"
+      },
+      {
+        "rule": "BR-DE-4",
+        "severity": "error",
+        "term": "BT-38",
+        "path": "seller.address.postalCode",
+        "text": "Seller post code is missing"
+      },
+      {
+        "rule": "BR-DE-5",
+        "severity": "error",
+        "term": "BT-41",
+        "path": "seller.contact.name",
+        "text": "Seller contact point is missing"
+      },
+      {
+        "rule": "BR-DE-6",
+        "severity": "error",
+        "term": "BT-42",
+        "path": "seller.contact.phone",
+        "text": "Seller contact telephone number is missing"
+      },
+      {
+        "rule": "BR-DE-7",
+        "severity": "error",
+        "term": "BT-43",
+        "path": "seller.contact.email",
+        "text": "Seller contact email address is missing"
+      },
+      {
+        "rule": "BR-DE-8",
+        "severity": "error",
+        "term": "BT-52",
+        "path": "buyer.address.city",
+        "text": "Buyer city is missing"
+      },
+      {
+        "rule": "BR-DE-9",
+        "severity": "error",
+        "term": "BT-53",
+        "path": "buyer.address.postalCode",
+        "text": "Buyer post code is missing"
+      },
+      {
+        "rule": "BR-DE-2",
+        "severity": "error",
+        "term": "BG-6",
+        "path": "seller.contact",
+        "text": "Seller contact is missing"
+      },
+      {
+        "rule": "BR-DE-1",
+        "severity": "error",
+        "term": "BG-16",
+        "path": "payment",
+        "text": "Payment instructions are missing"
       }
     ],
     "simplified": true,
@@ -2207,92 +2277,15 @@
   },
   "samples/cii-facturx-basicwl.xml": {
     "valid": false,
-    "errors": 12,
+    "errors": 1,
     "warnings": 0,
     "messages": [
       {
-        "rule": "BR-05",
+        "rule": "EINV-PROFILE",
         "severity": "error",
-        "term": "BT-5",
-        "path": "currency",
-        "text": "Invoice currency code is missing"
-      },
-      {
-        "rule": "BR-06",
-        "severity": "error",
-        "term": "BT-27",
-        "path": "seller.name",
-        "text": "Seller name is missing"
-      },
-      {
-        "rule": "BR-07",
-        "severity": "error",
-        "term": "BT-44",
-        "path": "buyer.name",
-        "text": "Buyer name is missing"
-      },
-      {
-        "rule": "BR-12",
-        "severity": "error",
-        "term": "BT-106",
-        "path": "totals.lineTotal",
-        "text": "Sum of invoice line net amounts is missing"
-      },
-      {
-        "rule": "BR-13",
-        "severity": "error",
-        "term": "BT-109",
-        "path": "totals.net",
-        "text": "Invoice total amount without VAT is missing"
-      },
-      {
-        "rule": "BR-14",
-        "severity": "error",
-        "term": "BT-112",
-        "path": "totals.gross",
-        "text": "Invoice total amount with VAT is missing"
-      },
-      {
-        "rule": "BR-15",
-        "severity": "error",
-        "term": "BT-115",
-        "path": "totals.due",
-        "text": "Amount due for payment is missing"
-      },
-      {
-        "rule": "BR-09",
-        "severity": "error",
-        "term": "BT-40",
-        "path": "seller.address.country",
-        "text": "Seller country code is missing"
-      },
-      {
-        "rule": "BR-11",
-        "severity": "error",
-        "term": "BT-55",
-        "path": "buyer.address.country",
-        "text": "Buyer country code is missing"
-      },
-      {
-        "rule": "BR-16",
-        "severity": "error",
-        "term": "BG-25",
-        "path": "lines",
-        "text": "The invoice has no line"
-      },
-      {
-        "rule": "BR-CO-18",
-        "severity": "error",
-        "term": "BG-23",
-        "path": "taxes",
-        "text": "The invoice has no VAT breakdown"
-      },
-      {
-        "rule": "BR-CO-26",
-        "severity": "error",
-        "term": "BT-29",
-        "path": "seller",
-        "text": "The seller needs an identifier, a legal registration identifier or a VAT identifier"
+        "term": "BT-24",
+        "path": "format.profile",
+        "text": "Profile BASICWL is no e-invoice after EN 16931, only an aid for booking; the invoice needs another document"
       }
     ],
     "simplified": true,
@@ -2426,8 +2419,15 @@
   "samples/cii-facturx-extended.xml": {
     "valid": false,
     "errors": 12,
-    "warnings": 0,
+    "warnings": 1,
     "messages": [
+      {
+        "rule": "EINV-PROFILE",
+        "severity": "warning",
+        "term": "BT-24",
+        "path": "format.profile",
+        "text": "Profile EXTENDED is checked like EN 16931; its additional terms are not checked"
+      },
       {
         "rule": "BR-05",
         "severity": "error",
@@ -2535,92 +2535,15 @@
   },
   "samples/cii-facturx-minimum.xml": {
     "valid": false,
-    "errors": 12,
+    "errors": 1,
     "warnings": 0,
     "messages": [
       {
-        "rule": "BR-05",
+        "rule": "EINV-PROFILE",
         "severity": "error",
-        "term": "BT-5",
-        "path": "currency",
-        "text": "Invoice currency code is missing"
-      },
-      {
-        "rule": "BR-06",
-        "severity": "error",
-        "term": "BT-27",
-        "path": "seller.name",
-        "text": "Seller name is missing"
-      },
-      {
-        "rule": "BR-07",
-        "severity": "error",
-        "term": "BT-44",
-        "path": "buyer.name",
-        "text": "Buyer name is missing"
-      },
-      {
-        "rule": "BR-12",
-        "severity": "error",
-        "term": "BT-106",
-        "path": "totals.lineTotal",
-        "text": "Sum of invoice line net amounts is missing"
-      },
-      {
-        "rule": "BR-13",
-        "severity": "error",
-        "term": "BT-109",
-        "path": "totals.net",
-        "text": "Invoice total amount without VAT is missing"
-      },
-      {
-        "rule": "BR-14",
-        "severity": "error",
-        "term": "BT-112",
-        "path": "totals.gross",
-        "text": "Invoice total amount with VAT is missing"
-      },
-      {
-        "rule": "BR-15",
-        "severity": "error",
-        "term": "BT-115",
-        "path": "totals.due",
-        "text": "Amount due for payment is missing"
-      },
-      {
-        "rule": "BR-09",
-        "severity": "error",
-        "term": "BT-40",
-        "path": "seller.address.country",
-        "text": "Seller country code is missing"
-      },
-      {
-        "rule": "BR-11",
-        "severity": "error",
-        "term": "BT-55",
-        "path": "buyer.address.country",
-        "text": "Buyer country code is missing"
-      },
-      {
-        "rule": "BR-16",
-        "severity": "error",
-        "term": "BG-25",
-        "path": "lines",
-        "text": "The invoice has no line"
-      },
-      {
-        "rule": "BR-CO-18",
-        "severity": "error",
-        "term": "BG-23",
-        "path": "taxes",
-        "text": "The invoice has no VAT breakdown"
-      },
-      {
-        "rule": "BR-CO-26",
-        "severity": "error",
-        "term": "BT-29",
-        "path": "seller",
-        "text": "The seller needs an identifier, a legal registration identifier or a VAT identifier"
+        "term": "BT-24",
+        "path": "format.profile",
+        "text": "Profile MINIMUM is no e-invoice after EN 16931, only an aid for booking; the invoice needs another document"
       }
     ],
     "simplified": true,
@@ -2817,7 +2740,7 @@
   },
   "samples/cii-xrechnung-2.3.xml": {
     "valid": false,
-    "errors": 12,
+    "errors": 22,
     "warnings": 0,
     "messages": [
       {
@@ -2903,6 +2826,76 @@
         "term": "BT-29",
         "path": "seller",
         "text": "The seller needs an identifier, a legal registration identifier or a VAT identifier"
+      },
+      {
+        "rule": "BR-DE-15",
+        "severity": "error",
+        "term": "BT-10",
+        "path": "buyerReference",
+        "text": "Buyer reference (Leitweg-ID) is missing"
+      },
+      {
+        "rule": "BR-DE-3",
+        "severity": "error",
+        "term": "BT-37",
+        "path": "seller.address.city",
+        "text": "Seller city is missing"
+      },
+      {
+        "rule": "BR-DE-4",
+        "severity": "error",
+        "term": "BT-38",
+        "path": "seller.address.postalCode",
+        "text": "Seller post code is missing"
+      },
+      {
+        "rule": "BR-DE-5",
+        "severity": "error",
+        "term": "BT-41",
+        "path": "seller.contact.name",
+        "text": "Seller contact point is missing"
+      },
+      {
+        "rule": "BR-DE-6",
+        "severity": "error",
+        "term": "BT-42",
+        "path": "seller.contact.phone",
+        "text": "Seller contact telephone number is missing"
+      },
+      {
+        "rule": "BR-DE-7",
+        "severity": "error",
+        "term": "BT-43",
+        "path": "seller.contact.email",
+        "text": "Seller contact email address is missing"
+      },
+      {
+        "rule": "BR-DE-8",
+        "severity": "error",
+        "term": "BT-52",
+        "path": "buyer.address.city",
+        "text": "Buyer city is missing"
+      },
+      {
+        "rule": "BR-DE-9",
+        "severity": "error",
+        "term": "BT-53",
+        "path": "buyer.address.postalCode",
+        "text": "Buyer post code is missing"
+      },
+      {
+        "rule": "BR-DE-2",
+        "severity": "error",
+        "term": "BG-6",
+        "path": "seller.contact",
+        "text": "Seller contact is missing"
+      },
+      {
+        "rule": "BR-DE-1",
+        "severity": "error",
+        "term": "BG-16",
+        "path": "payment",
+        "text": "Payment instructions are missing"
       }
     ],
     "simplified": true,
@@ -2927,7 +2920,7 @@
   },
   "samples/cii-xrechnung-4.0.xml": {
     "valid": false,
-    "errors": 12,
+    "errors": 22,
     "warnings": 0,
     "messages": [
       {
@@ -3013,6 +3006,76 @@
         "term": "BT-29",
         "path": "seller",
         "text": "The seller needs an identifier, a legal registration identifier or a VAT identifier"
+      },
+      {
+        "rule": "BR-DE-15",
+        "severity": "error",
+        "term": "BT-10",
+        "path": "buyerReference",
+        "text": "Buyer reference (Leitweg-ID) is missing"
+      },
+      {
+        "rule": "BR-DE-3",
+        "severity": "error",
+        "term": "BT-37",
+        "path": "seller.address.city",
+        "text": "Seller city is missing"
+      },
+      {
+        "rule": "BR-DE-4",
+        "severity": "error",
+        "term": "BT-38",
+        "path": "seller.address.postalCode",
+        "text": "Seller post code is missing"
+      },
+      {
+        "rule": "BR-DE-5",
+        "severity": "error",
+        "term": "BT-41",
+        "path": "seller.contact.name",
+        "text": "Seller contact point is missing"
+      },
+      {
+        "rule": "BR-DE-6",
+        "severity": "error",
+        "term": "BT-42",
+        "path": "seller.contact.phone",
+        "text": "Seller contact telephone number is missing"
+      },
+      {
+        "rule": "BR-DE-7",
+        "severity": "error",
+        "term": "BT-43",
+        "path": "seller.contact.email",
+        "text": "Seller contact email address is missing"
+      },
+      {
+        "rule": "BR-DE-8",
+        "severity": "error",
+        "term": "BT-52",
+        "path": "buyer.address.city",
+        "text": "Buyer city is missing"
+      },
+      {
+        "rule": "BR-DE-9",
+        "severity": "error",
+        "term": "BT-53",
+        "path": "buyer.address.postalCode",
+        "text": "Buyer post code is missing"
+      },
+      {
+        "rule": "BR-DE-2",
+        "severity": "error",
+        "term": "BG-6",
+        "path": "seller.contact",
+        "text": "Seller contact is missing"
+      },
+      {
+        "rule": "BR-DE-1",
+        "severity": "error",
+        "term": "BG-16",
+        "path": "payment",
+        "text": "Payment instructions are missing"
       }
     ],
     "simplified": true,
@@ -3176,7 +3239,7 @@
   },
   "samples/ubl-creditnote.xml": {
     "valid": false,
-    "errors": 11,
+    "errors": 21,
     "warnings": 0,
     "messages": [
       {
@@ -3255,6 +3318,76 @@
         "term": "BT-29",
         "path": "seller",
         "text": "The seller needs an identifier, a legal registration identifier or a VAT identifier"
+      },
+      {
+        "rule": "BR-DE-15",
+        "severity": "error",
+        "term": "BT-10",
+        "path": "buyerReference",
+        "text": "Buyer reference (Leitweg-ID) is missing"
+      },
+      {
+        "rule": "BR-DE-3",
+        "severity": "error",
+        "term": "BT-37",
+        "path": "seller.address.city",
+        "text": "Seller city is missing"
+      },
+      {
+        "rule": "BR-DE-4",
+        "severity": "error",
+        "term": "BT-38",
+        "path": "seller.address.postalCode",
+        "text": "Seller post code is missing"
+      },
+      {
+        "rule": "BR-DE-5",
+        "severity": "error",
+        "term": "BT-41",
+        "path": "seller.contact.name",
+        "text": "Seller contact point is missing"
+      },
+      {
+        "rule": "BR-DE-6",
+        "severity": "error",
+        "term": "BT-42",
+        "path": "seller.contact.phone",
+        "text": "Seller contact telephone number is missing"
+      },
+      {
+        "rule": "BR-DE-7",
+        "severity": "error",
+        "term": "BT-43",
+        "path": "seller.contact.email",
+        "text": "Seller contact email address is missing"
+      },
+      {
+        "rule": "BR-DE-8",
+        "severity": "error",
+        "term": "BT-52",
+        "path": "buyer.address.city",
+        "text": "Buyer city is missing"
+      },
+      {
+        "rule": "BR-DE-9",
+        "severity": "error",
+        "term": "BT-53",
+        "path": "buyer.address.postalCode",
+        "text": "Buyer post code is missing"
+      },
+      {
+        "rule": "BR-DE-2",
+        "severity": "error",
+        "term": "BG-6",
+        "path": "seller.contact",
+        "text": "Seller contact is missing"
+      },
+      {
+        "rule": "BR-DE-1",
+        "severity": "error",
+        "term": "BG-16",
+        "path": "payment",
+        "text": "Payment instructions are missing"
       }
     ],
     "simplified": true,
