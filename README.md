@@ -6,13 +6,13 @@ Pipelines, mit denselben Feldnamen für beide Syntaxen. Gebaut mit dem [Go-SDK](
 Es arbeitet nur lokal mit der XML – nichts wird gesendet, es braucht keine Connection.
 
 > **In Entwicklung.** Die Bausteine kommen Schritt für Schritt nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7);
-> fertig sind `einvoice.detect` und `einvoice.read`. Ein Release gibt es noch nicht.
+> fertig sind `einvoice.detect`, `einvoice.read`, `einvoice.lines` und `einvoice.taxes`. Ein Release gibt es noch nicht.
 
 | | |
 |---|---|
 | Namensraum | `einvoice` |
 | Actions | `einvoice.detect`, `einvoice.read`; geplant: `einvoice.check`, später `einvoice.view`, `einvoice.write` |
-| Transforms (geplant) | `einvoice.lines`, `einvoice.taxes` |
+| Transforms | `einvoice.lines`, `einvoice.taxes` |
 | Runnel | ab 1.0 (`requires: ">=1.0"`) |
 | Lizenz | MIT |
 
@@ -114,7 +114,7 @@ unbekannter Kennung der Spezifikation (BT-24) und andere XML-Dokumente (z. B. ei
 
 Liest den Kopf einer E-Rechnung mit den Begriffen der EN 16931: Nummer, Daten, Referenzen, Verkäufer und Käufer,
 Zahlung, Nachlässe und Zuschläge, Steuern und Summen – mit denselben Namen für CII und UBL. Die Positionen liefert
-der Transform `einvoice.lines` (E3); hier steht nur ihre Anzahl.
+der Transform `einvoice.lines`; hier steht nur ihre Anzahl.
 
 ```yaml
 - id: read
@@ -155,6 +155,57 @@ Auszug aus dem Ergebnis (`results.read.output`):
   zerlegt in `payment.discounts`.
 - **Nicht unterstützte Dokumente** (siehe `einvoice.detect`): ohne `failOnUnsupported` ein Ergebnis mit leeren Feldern
   und `format.supported: false`.
+
+## Transforms
+
+### `einvoice.lines` – Positionen
+
+Liest die Rechnung, die jeder Datensatz nennt, und gibt je Position (BG-25) einen Datensatz weiter – für CII und UBL
+mit denselben Feldern. Typisch hinter `file.list`:
+
+```yaml
+transforms:
+  - id: files
+    type: file.list
+    with:
+      folder: eingang
+      pattern: "*.xml"
+  - id: lines
+    type: einvoice.lines
+    with:
+      field: path              # Feld mit dem Pfad der Rechnung
+      # content: xml           # das Feld enthält die XML selbst
+      # keepInput: false       # nur die Felder der Rechnung weitergeben
+      # prefix: inv_           # vor die neuen Feldnamen, gegen Kollisionen
+  - id: out
+    type: csv.output
+    with:
+      path: positionen.csv
+links:
+  - { from: files, to: lines }
+  - { from: lines, to: out }
+  - { from: lines, to: fehler, type: error }   # optional, siehe unten
+```
+
+Felder je Position (neben denen des eingehenden Datensatzes): `invoiceNumber`, `invoiceDate`, `currency`, `lineId`,
+`parentLineId` (Unterpositionen der XRechnung), `itemName`, `description`, `sellerItemId`, `buyerItemId`,
+`standardId`, `quantity`, `unit`, `netPrice`, `grossPrice`, `priceDiscount`, `baseQuantity`, `baseUnit`,
+`lineAmount`, `taxCategory`, `taxRate`, `orderLineRef`, `accountingRef`, `periodStart`, `periodEnd`, `note`,
+`objectId`, `originCountry`. Beträge, Mengen und Sätze haben den Typ `decimal` (exakt), Daten den Typ `date`; fehlende
+Werte sind leer (`null`). Der Editor kennt die Felder schon vor dem Lauf (`transform.init`) und meldet Kollisionen mit
+Feldern des Eingangs.
+
+### `einvoice.taxes` – Umsatzsteuer
+
+Wie `einvoice.lines`, aber je Eintrag der Aufschlüsselung der Umsatzsteuer (BG-23) ein Datensatz: `invoiceNumber`,
+`invoiceDate`, `currency`, `category`, `rate`, `base`, `amount`, `exemptionReason`, `exemptionCode`.
+
+**Fehler:** Kann die Rechnung eines Datensatzes nicht gelesen werden (Feld leer, Datei fehlt oder zu groß, PDF, kein
+wohlgeformtes XML, keine unterstützte E-Rechnung, Betrag keine Dezimalzahl), geht der Datensatz mit `_error` und
+`_errorField` auf den Fehler-Link; ohne Fehler-Link hält die Pipeline an. Die übrigen Rechnungen laufen weiter.
+
+**Leistung:** etwa 1 ms je Rechnung (Beispiel der KoSIT mit Unterpositionen, ein Kern, `make bench`). Bei vielen
+Rechnungen lassen sich mit `copies:` in der Pipeline mehrere Kopien des Transforms parallel betreiben.
 
 ## Sicherheit
 

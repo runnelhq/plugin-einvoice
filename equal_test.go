@@ -127,7 +127,7 @@ var knownDifferences = map[string][]string{
 // TestSameLinesForCIIAndUBL compares the lines of every pair of the KoSIT test suite.
 func TestSameLinesForCIIAndUBL(t *testing.T) {
 	lines := func(name string) any {
-		doc, err := parse(nil, detectConfig{source: source{Path: filepath.Join("testdata", filepath.FromSlash(name))}})
+		doc, err := parse("", detectConfig{source: source{Path: filepath.Join("testdata", filepath.FromSlash(name))}})
 		if err != nil || doc.invoice == nil {
 			t.Fatalf("%s: %v", name, err)
 		}

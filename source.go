@@ -6,8 +6,6 @@ import (
 	"os"
 	"path/filepath"
 
-	runnel "github.com/runnelhq/sdk-go"
-
 	"github.com/runnelhq/plugin-einvoice/internal/xmlsafe"
 )
 
@@ -30,7 +28,7 @@ const sourceErrors = "Fails when neither or both of path and xml are given, when
 	"is not well-formed XML, has a document type declaration (<!DOCTYPE>) or exceeds the limits."
 
 // load reads and checks the document. It returns the limits that apply to it.
-func (s source) load(call *runnel.Call) ([]byte, xmlsafe.Limits, error) {
+func (s source) load(projectDir string) ([]byte, xmlsafe.Limits, error) {
 	lim := xmlsafe.DefaultLimits
 	if s.MaxSize != 0 {
 		if s.MaxSize < 0 || s.MaxSize > xmlsafe.MaxMaxSize {
@@ -45,7 +43,7 @@ func (s source) load(call *runnel.Call) ([]byte, xmlsafe.Limits, error) {
 		return nil, lim, errors.New("give either path or xml, not both")
 	case s.Path != "":
 		var err error
-		if data, err = readFile(projectPath(call, s.Path), lim.MaxSize); err != nil {
+		if data, err = readFile(projectPath(projectDir, s.Path), lim.MaxSize); err != nil {
 			return nil, lim, err
 		}
 	case s.XML != "":
@@ -58,11 +56,11 @@ func (s source) load(call *runnel.Call) ([]byte, xmlsafe.Limits, error) {
 }
 
 // projectPath resolves a path relative to the project folder (ADR 0020 of Runnel).
-func projectPath(call *runnel.Call, path string) string {
-	if filepath.IsAbs(path) || call == nil || call.ProjectDir == "" {
+func projectPath(projectDir, path string) string {
+	if filepath.IsAbs(path) || projectDir == "" {
 		return path
 	}
-	return filepath.Join(call.ProjectDir, path)
+	return filepath.Join(projectDir, path)
 }
 
 func readFile(path string, limit int64) ([]byte, error) {
