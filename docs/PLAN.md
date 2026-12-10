@@ -266,3 +266,6 @@ Alles andere aus der Standardbibliothek (`encoding/xml`, `html/template`, `embed
 5. **Ja** zu den übrigen Vorschlägen: EXTENDED wie EN 16931 lesen, `detect` meldet das Profil, `check` warnt einmal;
    KoSIT-Testsuite (Apache-2.0) mit NOTICE ins Repository; Schritte E0–E7 als Issues in `runnelhq/plugin-einvoice`.
    Der Eintrag „Go“ für P18 in der Plugin-Roadmap von Runnel bleibt dem Maintainer (kein Zugriff aus dieser Sitzung).
+6. **Codelisten** (Nachtrag bei E4b): Die Werte werden mit `internal/codelist/gen` aus der Schematron der
+   EN 16931 (ConnectingEurope, EUPL-1.2) erzeugt; ins Repository kommen nur die Codewerte (`lists.go`), nicht die
+   Schematron. **Release 0.1.0:** Den Tag setzt der Agent erst nach Rückfrage beim Maintainer.

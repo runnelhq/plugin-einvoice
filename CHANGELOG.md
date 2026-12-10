@@ -4,6 +4,9 @@
 
 ### Neu
 
+- `einvoice.check` prüft Codelisten (E4b): `BR-CL-01` bis `BR-CL-26`, soweit das Modell die Werte kennt; die Werte
+  stammen aus den Prüfartefakten der EN 16931 (Release `validation-1.3.17`) und lassen sich mit
+  `go run ./internal/codelist/gen` neu erzeugen.
 - `einvoice.check` je Profil (E4b): Regeln der XRechnung (`BR-DE-*`, Unterpositionen der Extension `BR-DEX-02`/`03`),
   IBAN-Prüfung (Code aus plugin-iban übernommen), MINIMUM/BASIC WL als „keine E-Rechnung“, Warnung bei EXTENDED.
 - `einvoice.check` (E4a): vereinfachte Prüfung nach EN 16931 mit den IDs der amtlichen Regeln – Pflichtangaben,
