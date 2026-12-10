@@ -40,7 +40,7 @@ func check(doc parsed, onlyErrors bool) checkOutput {
 		msgs = []rules.Message{{Rule: "EINV-FORMAT", Severity: rules.Error, Text: "No supported e-invoice: " + doc.format.Error}}
 	} else {
 		out.Number = doc.invoice.Number
-		msgs = rules.Check(doc.invoice, rules.Options{Specification: doc.format.Specification, Extension: doc.format.Extension})
+		msgs = rules.Check(doc.invoice, rules.Options{Specification: doc.format.Specification, Profile: doc.format.Profile, Extension: doc.format.Extension})
 	}
 	for _, m := range msgs {
 		if m.Severity == rules.Error {

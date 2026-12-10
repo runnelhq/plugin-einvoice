@@ -181,12 +181,17 @@ so lässt sie sich nachschlagen und mit dem KoSIT-Validator vergleichen. Eigene 
 - **Geprüft:** Pflichtangaben (`BR-01` bis `BR-65` ohne Codelisten), Summen und Steuern (`BR-CO-10` bis `BR-CO-18`,
   gerundet wie die amtlichen Regeln, Steuerbeträge mit der Toleranz von 1), Regeln je Steuerkategorie (S, Z, E, AE,
   K, G, O, L, M: `BR-S-*`, `BR-Z-*` …), höchstens zwei Nachkommastellen (`BR-DEC-*`), Dezimalzahlen mit Punkt
-  (`EINV-DECIMAL`) und gültige Daten (`EINV-DATE`).
+  (`EINV-DECIMAL`) und gültige Daten (`EINV-DATE`). Schwere `warning` haben Regeln, die die amtliche Prüfung als
+  Warnung führt; sie machen eine Rechnung nicht ungültig.
 - **`path`** zeigt auf das Feld im Ergebnis von `einvoice.read` (`lines[0]` ist die erste Position, wie bei
   `einvoice.lines`).
-- **Noch nicht geprüft** (E4b): Codelisten (Währung, Einheiten, Ländercodes …), Regeln der XRechnung (`BR-DE-*`) und
-  ihrer Extension (`BR-DEX-*`), Regeln je Profil, IBAN-Prüfziffern. Leere XML-Elemente (z. B. `<cac:PayeeParty/>`
-  ohne Inhalt) gelten als nicht vorhanden; die amtliche Prüfung meldet dort teils eine Regel mehr.
+- **Je Profil:** XRechnung zusätzlich mit den Regeln der KoSIT (`BR-DE-1` bis `BR-DE-31`: Leitweg-ID, Kontakt und
+  Anschrift, Zahlungsangaben passend zum Zahlungsmittel, Skonto-Syntax, IBAN-Prüfziffern als Warnung) und bei der
+  Extension den Unterpositionen (`BR-DEX-02`, `BR-DEX-03`). MINIMUM und BASIC WL sind keine E-Rechnung: ein Fehler
+  `EINV-PROFILE`, sonst nichts. EXTENDED wird wie EN 16931 geprüft, mit einer Warnung `EINV-PROFILE`.
+- **Noch nicht geprüft:** Codelisten (Währung, Einheiten, Ländercodes … `BR-CL-*`), Drittzahlungen der Extension
+  (`BR-DEX-09` … `14`), Anhänge, Regeln von Peppol. Leere XML-Elemente (z. B. `<cac:PayeeParty/>` ohne Inhalt) gelten
+  als nicht vorhanden; die amtliche Prüfung meldet dort teils eine Regel mehr.
 - **Nicht unterstützte Dokumente** ergeben `valid: false` mit einem Fehler `EINV-FORMAT` (mit `failOnUnsupported`
   schlägt die Action fehl).
 - Alle gültigen Beispiele der Testsuite der KoSIT ergeben `valid: true`. Für die amtliche Prüfung bleibt der
