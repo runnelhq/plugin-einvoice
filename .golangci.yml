@@ -1,0 +1,51 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - copyloopvar
+    - dupl
+    - errorlint
+    - gocognit
+    - gocritic
+    - gosec
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - noctx
+    - revive
+    - unconvert
+    - usestdlibvars
+
+  settings:
+    # Complexity and duplication: stricter than Runnel (gocognit 40), the code is smaller.
+    gocognit:
+      min-complexity: 20
+    dupl:
+      threshold: 100
+    gosec:
+      excludes:
+        - G204 # tests build the plugin and start runnel
+        - G304 # tests read files they name
+        - G703 # runneltest writes the files a test names
+  exclusions:
+    rules:
+      # Tests may repeat themselves and be long.
+      - path: _test\.go
+        linters: [dupl, gocognit]
+      # Tests use fixed paths, plain HTTP calls and odd keys on purpose.
+      - path: _test\.go
+        linters: [bodyclose, gosec, noctx]
+      - path: _test\.go
+        text: "mapKey:"
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/runnelhq/plugin-einvoice
