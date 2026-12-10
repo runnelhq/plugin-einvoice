@@ -1,6 +1,6 @@
 kind: Plugin
 apiVersion: runnel/v1
-version: 0.1.0
+version: 0.1.0-rc.1
 requires: ">=1.0"            # oldest Runnel the plugin works with (file layout of ADR 0032)
 description: Reads and checks e-invoices (XRechnung, ZUGFeRD/Factur-X, Peppol) as XML
 namespace: einvoice
