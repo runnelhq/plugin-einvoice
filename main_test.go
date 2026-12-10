@@ -60,4 +60,41 @@ func TestWithRunnel(t *testing.T) {
 	if out, code := p.Validate(); code != 0 {
 		t.Fatalf("validate: exit %d\n%s", code, out)
 	}
+
+	// einvoice.detect with a path relative to the project folder.
+	data, err := os.ReadFile("testdata/kosit/business-cases/standard/01.01a-INVOICE_uncefact.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.WriteFile("invoices/in.xml", string(data))
+	p.WriteFile("workflows/detect.workflow.yaml", `kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: FILE
+outputs:
+  - name: PROFILE
+    value: "{{ results.detect.output.profile }} {{ results.detect.output.version }} {{ results.detect.output.syntax }}"
+actions:
+  - id: start
+    type: core.start
+  - id: detect
+    type: einvoice.detect
+    with:
+      path: ${FILE}
+      failOnUnsupported: true
+links:
+  - { from: start, to: detect }
+`)
+	if out, code := p.Validate(); code != 0 {
+		t.Fatalf("validate: exit %d\n%s", code, out)
+	}
+	out, code = p.Run("workflows/detect.workflow.yaml", "FILE=invoices/in.xml")
+	if code != 0 || !strings.Contains(out, `output PROFILE = "XRECHNUNG 3.0 CII"`) {
+		t.Fatalf("run: exit %d\n%s", code, out)
+	}
+	p.WriteFile("invoices/order.xml", `<Order xmlns="urn:oasis:names:specification:ubl:schema:xsd:Order-2"/>`)
+	out, code = p.Run("workflows/detect.workflow.yaml", "FILE=invoices/order.xml")
+	if code != 1 || !strings.Contains(out, "no supported e-invoice") {
+		t.Fatalf("run with an order: exit %d\n%s", code, out)
+	}
 }

@@ -11,7 +11,9 @@ import (
 const version = "0.1.0"
 
 func newPlugin() *runnel.Plugin {
-	return runnel.New("einvoice", version)
+	p := runnel.New("einvoice", version)
+	addDetect(p)
+	return p
 }
 
 func main() { newPlugin().Main() }
