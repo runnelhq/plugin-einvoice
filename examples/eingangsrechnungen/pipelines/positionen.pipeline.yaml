@@ -1,0 +1,46 @@
+# Schreibt die Positionen aller Rechnungen im Ordner EINGANG in die Tabelle positionen:
+# - "dateien" listet die Rechnungen, "zerlegen" macht aus jeder einen Datensatz je Position.
+# - "felder" wählt die Spalten der Tabelle und benennt sie um; "schreiben" fügt neue
+#   Positionen ein und aktualisiert schon bekannte (Schlüssel Nummer und Position).
+# - Eine Datei, die keine lesbare E-Rechnung ist, geht über den Fehler-Link ins Protokoll
+#   ("unlesbar"), statt die Pipeline anzuhalten.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: dateien
+    type: file.list
+    with:
+      folder: ${EINGANG}
+      pattern: "*.xml"
+  - id: zerlegen
+    type: einvoice.lines
+    with:
+      field: path
+      keepInput: false
+  - id: felder
+    type: core.select-fields
+    with:
+      fields:
+        - { name: invoiceNumber, as: nummer }
+        - { name: lineId, as: position }
+        - { name: itemName, as: artikel }
+        - { name: quantity, as: menge }
+        - { name: unit, as: einheit }
+        - { name: lineAmount, as: netto }
+        - { name: taxRate, as: steuersatz }
+  - id: schreiben
+    type: db.upsert
+    with:
+      connection: belege
+      table: positionen
+      keys: [nummer, position]
+  - id: unlesbar
+    type: core.log
+    with:
+      level: warn
+      message: "{{ record.path }}: {{ record._error }}"
+links:
+  - { from: dateien, to: zerlegen }
+  - { from: zerlegen, to: felder }
+  - { from: felder, to: schreiben }
+  - { from: zerlegen, to: unlesbar, type: error }

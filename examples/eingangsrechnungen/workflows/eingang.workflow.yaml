@@ -1,0 +1,61 @@
+# Verarbeitet alle Rechnungen im Ordner EINGANG:
+# - "tabellen" legt die Tabellen an, falls es sie noch nicht gibt.
+# - "rechnungen" ruft für jede Datei den Workflow rechnung auf (lesen, prüfen, ablegen, melden);
+#   eine Datei, die sich nicht lesen lässt, hält die anderen nicht auf.
+# - "positionen" schreibt die Positionen aller Rechnungen in die Tabelle positionen.
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: GELESEN
+    type: int
+    value: "{{ results.rechnungen.output.succeeded }}"
+  - name: FEHLERHAFT
+    type: int
+    value: "{{ len(filter(results.rechnungen.output.items, .success && !.output.GUELTIG)) }}"
+actions:
+  - id: start
+    type: core.start
+  - id: tabellen
+    type: db.execute
+    with:
+      connection: belege
+      sql: |
+        CREATE TABLE IF NOT EXISTS rechnungen (
+          datei TEXT PRIMARY KEY, nummer TEXT, datum TEXT, verkaeufer TEXT, waehrung TEXT,
+          netto NUMERIC, brutto NUMERIC, faellig NUMERIC, faellig_am TEXT, iban TEXT,
+          profil TEXT, gueltig INTEGER, fehler INTEGER
+        );
+        CREATE TABLE IF NOT EXISTS positionen (
+          nummer TEXT, position TEXT, artikel TEXT, menge NUMERIC, einheit TEXT,
+          netto NUMERIC, steuersatz NUMERIC, PRIMARY KEY (nummer, position)
+        );
+  - id: liste
+    type: file.list
+    with:
+      folder: ${EINGANG}
+      pattern: "*.xml"
+  - id: rechnungen
+    type: core.run-workflow
+    forEach: "{{ results.liste.output }}"
+    continueOnEntryError: true
+    with:
+      workflow: rechnung
+      params:
+        FILE: "{{ row.path }}"
+  - id: positionen
+    type: core.run-pipeline
+    with:
+      pipeline: positionen
+  - id: bericht
+    type: core.log
+    with:
+      message: >-
+        {{ results.rechnungen.output.succeeded }} Rechnungen gelesen, davon
+        {{ len(filter(results.rechnungen.output.items, .success && !.output.GUELTIG)) }} fehlerhaft;
+        {{ results.rechnungen.output.failed }} nicht lesbar
+links:
+  - { from: start, to: tabellen }
+  - { from: tabellen, to: liste }
+  - { from: liste, to: rechnungen }
+  - { from: rechnungen, to: positionen, when: always }
+  - { from: positionen, to: bericht }

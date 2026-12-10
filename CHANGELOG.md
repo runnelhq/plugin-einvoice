@@ -4,6 +4,8 @@
 
 ### Neu
 
+- Beispielprojekt `examples/eingangsrechnungen` (E5): alle Rechnungen eines Ordners lesen, prüfen und mit Positionen
+  in SQLite ablegen, bei fehlerhaften Rechnungen eine Mail; läuft im Test gegen Runnel.
 - `einvoice.check` prüft Codelisten (E4b): `BR-CL-01` bis `BR-CL-26`, soweit das Modell die Werte kennt; die Werte
   stammen aus den Prüfartefakten der EN 16931 (Release `validation-1.3.17`) und lassen sich mit
   `go run ./internal/codelist/gen` neu erzeugen.

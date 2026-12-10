@@ -1,0 +1,88 @@
+# Verarbeitet eine Rechnung (FILE), aufgerufen vom Workflow eingang:
+# - "lesen" liest die Rechnung; eine Datei, die keine unterstützte E-Rechnung ist, lässt
+#   den Workflow scheitern ("abbruch").
+# - "pruefen" prüft sie gegen EN 16931 und XRechnung.
+# - "speichern" legt die Kopfdaten in der Tabelle rechnungen ab; eine Datei, die schon
+#   einmal gelesen wurde, wird aktualisiert.
+# - Ist die Rechnung fehlerhaft, geht eine Mail an MAIL_TO ("mail") oder, ohne MAIL_TO,
+#   eine Warnung ins Protokoll ("warnung").
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: FILE
+    description: Die Rechnung als XML, relativ zum Projektordner
+    required: true
+outputs:
+  - name: GUELTIG
+    type: bool
+    value: "{{ results.pruefen.output.valid }}"
+  - name: NUMMER
+    value: "{{ results.lesen.output.number }}"
+actions:
+  - id: start
+    type: core.start
+  - id: lesen
+    type: einvoice.read
+    with:
+      path: ${FILE}
+  - id: abbruch
+    type: core.abort
+    with:
+      message: "{{ params.FILE }} ist keine lesbare E-Rechnung: {{ results.lesen.error }}"
+  - id: pruefen
+    type: einvoice.check
+    with:
+      path: ${FILE}
+  - id: speichern
+    type: db.execute
+    with:
+      connection: belege
+      sql: |
+        INSERT INTO rechnungen (datei, nummer, datum, verkaeufer, waehrung, netto, brutto,
+          faellig, faellig_am, iban, profil, gueltig, fehler)
+        VALUES (@datei, @nummer, @datum, @verkaeufer, @waehrung, @netto, @brutto,
+          @faellig, @faellig_am, @iban, @profil, @gueltig, @fehler)
+        ON CONFLICT (datei) DO UPDATE SET nummer = excluded.nummer, datum = excluded.datum,
+          verkaeufer = excluded.verkaeufer, waehrung = excluded.waehrung, netto = excluded.netto,
+          brutto = excluded.brutto, faellig = excluded.faellig, faellig_am = excluded.faellig_am,
+          iban = excluded.iban, profil = excluded.profil, gueltig = excluded.gueltig,
+          fehler = excluded.fehler
+      params:
+        datei: ${FILE}
+        nummer: "{{ results.lesen.output.number }}"
+        datum: "{{ results.lesen.output.date }}"
+        verkaeufer: "{{ results.lesen.output.seller.name }}"
+        waehrung: "{{ results.lesen.output.currency }}"
+        netto: "{{ results.lesen.output.totals.net }}"
+        brutto: "{{ results.lesen.output.totals.gross }}"
+        faellig: "{{ results.lesen.output.totals.due }}"
+        faellig_am: "{{ results.lesen.output.dueDate }}"
+        iban: "{{ results.lesen.output.payment.iban }}"
+        profil: "{{ results.lesen.output.format.profile }}"
+        gueltig: "{{ results.pruefen.output.valid ? '1' : '0' }}"
+        fehler: "{{ string(results.pruefen.output.errors) }}"
+  - id: mail
+    type: mail.send
+    with:
+      connection: mail
+      to: ${MAIL_TO}
+      subject: "Fehlerhafte Rechnung {{ results.lesen.output.number }} von {{ results.lesen.output.seller.name }}"
+      body: |
+        Die Rechnung {{ results.lesen.output.number }} ({{ params.FILE }}) verletzt
+        {{ results.pruefen.output.errors }} Regeln der EN 16931 oder der XRechnung:
+
+        {{ join(map(results.pruefen.output.messages, .rule + ' (' + .severity + '): ' + .text), '\n') }}
+  - id: warnung
+    type: core.log
+    with:
+      level: warn
+      message: >-
+        Rechnung {{ results.lesen.output.number }} ({{ params.FILE }}) ist fehlerhaft:
+        {{ join(map(results.pruefen.output.messages, .rule + ': ' + .text), '; ') }}
+links:
+  - { from: start, to: lesen }
+  - { from: lesen, to: abbruch, when: failure }
+  - { from: lesen, to: pruefen }
+  - { from: pruefen, to: speichern }
+  - { from: speichern, to: mail, when: "{{ result.success && !results.pruefen.output.valid && vars.MAIL_TO != '' }}" }
+  - { from: speichern, to: warnung, when: "{{ result.success && !results.pruefen.output.valid && vars.MAIL_TO == '' }}" }

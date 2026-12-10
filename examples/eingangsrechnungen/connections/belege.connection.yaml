@@ -1,0 +1,7 @@
+# Die Datenbank des Beispiels: eine SQLite-Datei unter out/, beim ersten Lauf angelegt.
+kind: Connection
+apiVersion: runnel/v1
+description: Rechnungen und Positionen
+type: sqlite
+with:
+  path: out/belege.db
