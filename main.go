@@ -13,6 +13,7 @@ const version = "0.1.0"
 func newPlugin() *runnel.Plugin {
 	p := runnel.New("einvoice", version)
 	addDetect(p)
+	addRead(p)
 	return p
 }
 

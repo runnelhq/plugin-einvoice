@@ -4,6 +4,10 @@
 
 ### Neu
 
+- `einvoice.read` (E2a): liest den Kopf einer E-Rechnung in CII nach den Begriffen der EN 16931 (Nummer, Daten,
+  Referenzen, Verkäufer, Käufer, Zahlungsempfänger, Steuervertreter, Lieferung, Zahlung mit Konten, Karte, Lastschrift
+  und Skonto, Nachlässe und Zuschläge, Steuern, Summen) mit Anzahl der Positionen und Format; Beträge als Text
+  (Standard) oder Zahl (`amounts: number`). UBL folgt.
 - `einvoice.detect` (E1): erkennt Syntax (CII, UBL), Dokument (Rechnung, Gutschrift), Standard (XRechnung,
   ZUGFeRD/Factur-X, Peppol BIS Billing), Profil und Version einer E-Rechnung; meldet Profile, die keine E-Rechnung
   sind (MINIMUM, BASIC WL), veraltete und unbekannte Versionen und nicht unterstützte Dokumente (z. B. ZUGFeRD 1.0).
