@@ -12,6 +12,8 @@ func TestPaths(t *testing.T) {
   <a:x id="1"> one </a:x>
   <a:x id="2"><a:t>B</a:t><a:v>two</a:v></a:x>
   <a:x id="3"><a:t>C</a:t><a:v>three</a:v></a:x>
+  <a:y><a:s><a:k>VAT</a:k></a:s><a:c>DE1</a:c></a:y>
+  <a:y><a:s><a:k>FC</a:k></a:s><a:c>123/456</a:c></a:y>
 </r>`
 	data, err := xmlsafe.Prepare([]byte(doc), xmlsafe.DefaultLimits)
 	if err != nil {

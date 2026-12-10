@@ -85,7 +85,7 @@ func (p Paths) All(n *Node, path string) []*Node {
 		return nil
 	}
 	nodes := []*Node{n}
-	for step := range strings.SplitSeq(path, "/") {
+	for _, step := range steps(path) {
 		if strings.HasPrefix(step, "@") {
 			break
 		}
@@ -121,11 +121,8 @@ func (p Paths) Value(n *Node, path string) string {
 	if m == nil {
 		return ""
 	}
-	if i := strings.LastIndex(path, "/@"); i >= 0 {
-		return m.AttrValue(path[i+2:])
-	}
-	if strings.HasPrefix(path, "@") {
-		return n.AttrValue(path[1:])
+	if s := steps(path); strings.HasPrefix(s[len(s)-1], "@") {
+		return m.AttrValue(s[len(s)-1][1:])
 	}
 	return m.Text
 }
@@ -139,6 +136,26 @@ func (p Paths) Values(n *Node, path string) []string {
 		}
 	}
 	return out
+}
+
+// steps splits a path at the slashes outside of conditions.
+func steps(path string) []string {
+	var out []string
+	depth, start := 0, 0
+	for i := range len(path) {
+		switch path[i] {
+		case '[':
+			depth++
+		case ']':
+			depth--
+		case '/':
+			if depth == 0 {
+				out = append(out, path[start:i])
+				start = i + 1
+			}
+		}
+	}
+	return append(out, path[start:])
 }
 
 type condition struct {

@@ -31,8 +31,6 @@ func line(n *xmltree.Node) invoice.Line {
 		NetPrice:         a(lineAgr + "ram:NetPriceProductTradePrice/ram:ChargeAmount"),
 		PriceDiscount:    a(lineAgr + "ram:GrossPriceProductTradePrice/ram:AppliedTradeAllowanceCharge/ram:ActualAmount"),
 		GrossPrice:       a(lineAgr + "ram:GrossPriceProductTradePrice/ram:ChargeAmount"),
-		BaseQuantity:     a(lineAgr + "ram:NetPriceProductTradePrice/ram:BasisQuantity"),
-		BaseUnit:         v(lineAgr + "ram:NetPriceProductTradePrice/ram:BasisQuantity/@unitCode"),
 		TaxCategory:      v(lineStl + "ram:ApplicableTradeTax/ram:CategoryCode"),
 		TaxRate:          a(lineStl + "ram:ApplicableTradeTax/ram:RateApplicablePercent"),
 		ItemName:         v(product + "ram:Name"),
@@ -41,6 +39,14 @@ func line(n *xmltree.Node) invoice.Line {
 		BuyerItemID:      v(product + "ram:BuyerAssignedID"),
 		StandardID:       id(p.First(n, product+"ram:GlobalID")),
 		OriginCountry:    v(product + "ram:OriginTradeCountry/ram:ID"),
+	}
+	// The base quantity (BT-149, BT-150) is given with the net or with the gross price.
+	base := p.First(n, lineAgr+"ram:NetPriceProductTradePrice/ram:BasisQuantity")
+	if base == nil {
+		base = p.First(n, lineAgr+"ram:GrossPriceProductTradePrice/ram:BasisQuantity")
+	}
+	if base != nil {
+		l.BaseQuantity, l.BaseUnit = invoice.A(base.Text), base.AttrValue("unitCode")
 	}
 	for _, c := range p.All(n, product+"ram:DesignatedProductClassification/ram:ClassCode") {
 		l.Classifications = append(l.Classifications, invoice.ID{Value: c.Text, Scheme: c.AttrValue("listID")})
