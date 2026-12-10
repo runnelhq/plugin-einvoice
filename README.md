@@ -6,12 +6,12 @@ Pipelines, mit denselben Feldnamen für beide Syntaxen. Gebaut mit dem [Go-SDK](
 Es arbeitet nur lokal mit der XML – nichts wird gesendet, es braucht keine Connection.
 
 > **In Entwicklung.** Die Bausteine kommen Schritt für Schritt nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7);
-> fertig sind `einvoice.detect`, `einvoice.read`, `einvoice.lines` und `einvoice.taxes`. Ein Release gibt es noch nicht.
+> fertig sind `einvoice.detect`, `einvoice.read`, `einvoice.check`, `einvoice.lines` und `einvoice.taxes`. Ein Release gibt es noch nicht.
 
 | | |
 |---|---|
 | Namensraum | `einvoice` |
-| Actions | `einvoice.detect`, `einvoice.read`; geplant: `einvoice.check`, später `einvoice.view`, `einvoice.write` |
+| Actions | `einvoice.detect`, `einvoice.read`, `einvoice.check`; später `einvoice.view`, `einvoice.write` |
 | Transforms | `einvoice.lines`, `einvoice.taxes` |
 | Runnel | ab 1.0 (`requires: ">=1.0"`) |
 | Lizenz | MIT |
@@ -155,6 +155,42 @@ Auszug aus dem Ergebnis (`results.read.output`):
   zerlegt in `payment.discounts`.
 - **Nicht unterstützte Dokumente** (siehe `einvoice.detect`): ohne `failOnUnsupported` ein Ergebnis mit leeren Feldern
   und `format.supported: false`.
+
+### `einvoice.check` – Rechnung prüfen
+
+Prüft eine E-Rechnung gegen die Geschäftsregeln der EN 16931 – **vereinfacht**, ohne Schematron und ohne Java. Wo
+das Plugin dieselbe Regel prüft wie die amtliche Prüfung, trägt die Meldung dieselbe ID (`BR-CO-15`, `BR-S-08` …);
+so lässt sie sich nachschlagen und mit dem KoSIT-Validator vergleichen. Eigene Formatprüfungen beginnen mit `EINV-`.
+
+```yaml
+- id: check
+  type: einvoice.check
+  with:
+    path: ${FILE}
+    failOnInvalid: false      # true: die Action schlägt bei Fehlern fehl
+    rules: all                # errors: nur Fehler melden
+```
+
+```json
+{"valid": false, "errors": 1, "warnings": 0, "simplified": true, "number": "RE-2026-0001",
+ "messages": [{"rule": "BR-CO-15", "severity": "error", "term": "BT-112", "path": "totals.gross",
+               "text": "totals.gross is 1190.01, but net + tax is 1190.00"}],
+ "format": {"supported": true, "syntax": "UBL", "profile": "XRECHNUNG", …}}
+```
+
+- **Geprüft:** Pflichtangaben (`BR-01` bis `BR-65` ohne Codelisten), Summen und Steuern (`BR-CO-10` bis `BR-CO-18`,
+  gerundet wie die amtlichen Regeln, Steuerbeträge mit der Toleranz von 1), Regeln je Steuerkategorie (S, Z, E, AE,
+  K, G, O, L, M: `BR-S-*`, `BR-Z-*` …), höchstens zwei Nachkommastellen (`BR-DEC-*`), Dezimalzahlen mit Punkt
+  (`EINV-DECIMAL`) und gültige Daten (`EINV-DATE`).
+- **`path`** zeigt auf das Feld im Ergebnis von `einvoice.read` (`lines[0]` ist die erste Position, wie bei
+  `einvoice.lines`).
+- **Noch nicht geprüft** (E4b): Codelisten (Währung, Einheiten, Ländercodes …), Regeln der XRechnung (`BR-DE-*`) und
+  ihrer Extension (`BR-DEX-*`), Regeln je Profil, IBAN-Prüfziffern. Leere XML-Elemente (z. B. `<cac:PayeeParty/>`
+  ohne Inhalt) gelten als nicht vorhanden; die amtliche Prüfung meldet dort teils eine Regel mehr.
+- **Nicht unterstützte Dokumente** ergeben `valid: false` mit einem Fehler `EINV-FORMAT` (mit `failOnUnsupported`
+  schlägt die Action fehl).
+- Alle gültigen Beispiele der Testsuite der KoSIT ergeben `valid: true`. Für die amtliche Prüfung bleibt der
+  KoSIT-Validator maßgeblich (z. B. über `shell.run`).
 
 ## Transforms
 

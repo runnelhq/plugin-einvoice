@@ -4,6 +4,9 @@
 
 ### Neu
 
+- `einvoice.check` (E4a): vereinfachte Prüfung nach EN 16931 mit den IDs der amtlichen Regeln – Pflichtangaben,
+  Summen und Steuern, Regeln je Steuerkategorie, Nachkommastellen, Formate von Zahlen und Daten; Ergebnis mit `valid`,
+  Anzahl der Fehler und Warnungen und den Meldungen (Regel, Schwere, BT, Pfad, Text); `failOnInvalid`.
 - `einvoice.lines` und `einvoice.taxes` (E3): Transforms, die je Datensatz eine Rechnung lesen (Pfad oder XML im
   Feld) und je Position bzw. je Eintrag der Umsatzsteuer einen Datensatz weitergeben; Beträge als `decimal`, Daten als
   `date`, Felder schon beim Entwurf bekannt; nicht lesbare Rechnungen auf den Fehler-Link.

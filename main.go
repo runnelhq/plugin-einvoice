@@ -14,6 +14,7 @@ func newPlugin() *runnel.Plugin {
 	p := runnel.New("einvoice", version)
 	addDetect(p)
 	addRead(p)
+	addCheck(p)
 	addTransforms(p)
 	return p
 }
