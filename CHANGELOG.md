@@ -1,6 +1,6 @@
 # Änderungen
 
-## v0.1.0 (unveröffentlicht)
+## v0.1.0-rc.1 (2026-12-10)
 
 ### Neu
 

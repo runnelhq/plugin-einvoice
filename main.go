@@ -8,7 +8,7 @@ import (
 )
 
 // version must match version in einvoice.plugin.yaml (checked by a test).
-const version = "0.1.0"
+const version = "0.1.0-rc.1"
 
 func newPlugin() *runnel.Plugin {
 	p := runnel.New("einvoice", version)
