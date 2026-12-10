@@ -40,7 +40,7 @@ Profile mit unterschiedlichen Pflichtfeldern; jeder Anwender müsste Dutzende Pf
   Runnel rechnet Geld intern mit `shopspring/decimal` (ADR 0007).
 - Freigabe je Rechner und Projekt über den Hash des Plugin-Ordners; das Plugin hat die Rechte von Runnel.
 - Runnel steht aktuell bei `v0.1.0-alpha.13` + Unveröffentlichtes; die Roadmap empfiehlt neue Plugins **nach 1.0**
-  (Ausnahme bereits beschlossen: `plugin-pdf`, runnel#567 „Start vor 1.0“). → offene Frage 10.1.
+  (Ausnahme bereits beschlossen: `plugin-pdf`, runnel#567 „Start vor 1.0“). → entschieden: Start jetzt (10.1).
 
 ### Regeln aus AGENTS.md (sinngemäß für das Plugin)
 
@@ -128,11 +128,10 @@ nachschlagen und mit dem KoSIT-Validator vergleichen –, und nennt die Prüfung
 | XML lesen | `encoding/xml` (Standardbibliothek), Namensräume, Strom; **löst keine externen Entitäten auf** (kein XXE ohne Zutun) | `quick-xml`/`roxmltree`, schnell, ebenfalls ohne externe Entitäten |
 | Geldbeträge exakt | `shopspring/decimal` (MIT) – **dieselbe Bibliothek wie Runnel** | `rust_decimal` (MIT) |
 | HTML-Ansicht (P74) | `html/template` mit kontextabhängigem Escaping (Standardbibliothek) | Template-Crate nötig (`askama`, `minijinja`) |
-| IBAN-Prüfung (P73) | Code aus `plugin-iban` (Go) wiederverwendbar | neu schreiben oder Crate |
+| IBAN-Prüfung (P73) | Code aus `plugin-iban` (Go) übernehmbar | neu schreiben oder Crate |
 | Abhängigkeiten / Lizenzen / SBOM | fast nur Standardbibliothek + 1 Modul | mehrere Crates (`cargo-deny` vorhanden) |
 | Fuzzing | eingebaut (`go test -fuzz`), wie Runnel | `cargo-fuzz`/proptest, extra Toolchain |
 | Nähe zu Runnel und Maintainer | Kern, `sdk-go`, `plugin-iban`, `plugin-ldap`, Lint- und CI-Regeln in Go | `plugin-faker`, `sdk-rust` (jünger, v0.1.0) |
-| ZUGFeRD-PDF optional direkt lesen | `pdfcpu` (Apache-2.0) kann Anhänge extrahieren | `lopdf` (MIT) |
 | Leistung | mehr als genug (Rechnungen sind klein: KB bis wenige MB) | schneller, hier ohne Nutzen |
 | Spätere Gemeinsamkeit mit `plugin-pdf` (Rust, Typst) | keine; Kopplung läuft über Workflows (`pdf.attachments`, `pdf.render`) | gemeinsamer Code möglich, aber laut Roadmap nicht nötig |
 
@@ -171,20 +170,20 @@ plugin-einvoice/
 ### Bausteine und Konfiguration (Vorschlag)
 
 Gemeinsame Eingabe aller Actions: genau eines von `path` (Datei, relativ zum Projektordner; UNC erlaubt) oder `xml`
-(Text, z. B. aus `http.request`); optional `maxSize` (Standard 10 MiB).
+(Text, z. B. aus `http.request`); optional `maxSize` (Standard 10 MiB). Nur XML; eine PDF wird mit Hinweis auf `pdf.attachments` abgelehnt (siehe 10.4).
 
 | Typ | Art | Konfiguration (zusätzlich) | Output / Datensätze |
 |---|---|---|---|
 | `einvoice.detect` | Action | – | `syntax` (`CII`/`UBL`), `document` (`Invoice`/`CreditNote`), `profile` (`XRECHNUNG`, `EN16931`, `BASIC`, `BASICWL`, `MINIMUM`, `EXTENDED`, `PEPPOL`), `version`, `customizationId`, `isEInvoice` (bool, false bei MINIMUM/BASIC WL), `supported` |
-| `einvoice.read` | Action | `failOnUnsupported` | Kopf nach EN 16931: `number`, `date`, `typeCode`, `currency`, `dueDate`, `buyerReference`, `orderReference`, `seller{…}`, `buyer{…}`, `payment{iban, bic, reference, terms, discount}`, `totals{lineTotal, net, tax, gross, prepaid, due}`, `taxes[]`, `lineCount`, `notes[]`, dazu `format` wie bei `detect` |
+| `einvoice.read` | Action | `failOnUnsupported`, `amounts` (`text`/`number`) | Kopf nach EN 16931: `number`, `date`, `typeCode`, `currency`, `dueDate`, `buyerReference`, `orderReference`, `seller{…}`, `buyer{…}`, `payment{iban, bic, reference, terms, discount}`, `totals{lineTotal, net, tax, gross, prepaid, due}`, `taxes[]`, `lineCount`, `notes[]`, dazu `format` wie bei `detect` |
 | `einvoice.lines` | Transform | `field` (Feld mit Pfad im Datensatz) oder `path` als Eingabe; `keep` (Felder des Eingangs übernehmen), `prefix` | je Position: `invoiceNumber`, `lineId`, `itemName`, `sellerItemId`, `quantity` (decimal), `unit`, `netPrice` (decimal), `lineAmount` (decimal), `taxCategory`, `taxRate` (decimal), `orderLineRef`; mit `init` (Felder bekannt) |
 | `einvoice.taxes` | Transform | wie `lines` | je Steuerkategorie/-satz: `category`, `rate`, `base`, `amount`, `exemptionReason` |
 | `einvoice.check` | Action | `profile` (Standard: erkannt), `failOnInvalid`, `rules` (`all`/`errors`) | `valid`, `errors`, `warnings`, `messages[{rule, severity, term, path, text}]`, `simplified: true` |
 | `einvoice.view` | Action | `output` (Pfad der HTML-Datei) oder Rückgabe als Text, `language` (`de`/`en`) | `path` bzw. `html` |
 | `einvoice.write` | Action | Kopf und Positionen, `syntax`, `profile` | später (P75) |
 
-- **Beträge im Action-Output als Text** (`"1190.00"`, exakt, Punkt als Trennzeichen) – JSON-Zahlen würden runden; in
-  Ausdrücken mit `decimal()` weiterrechnen. In Transforms als Feldtyp `decimal`. → offene Frage 10.3.
+- **Beträge im Action-Output** wählbar mit `amounts: text|number`, Standard `text` (`"1190.00"`, exakt, Punkt als
+  Trennzeichen; in Ausdrücken mit `decimal()` weiterrechnen). In Transforms immer Feldtyp `decimal` (siehe 10.3).
 - `einvoice.lines`/`taxes` als Transform mit Eingang (Datensätze aus `file.list` mit Pfad) **und** als Eingabe ohne
   Eingang (fester `path`) – entschieden bei E3 nach den Regeln für Kategorien (`CategoryInput` nur ohne Eingang; ggf.
   zwei Typen).
@@ -248,26 +247,22 @@ Reihenfolge: E0 → E1 → E2a → E2b → E3 / E4a (parallel möglich) → E4b 
 |---|---|---|
 | `github.com/runnelhq/sdk-go` v0.4.0 | Protokoll | MIT |
 | `github.com/shopspring/decimal` (Version wie Runnel, v1.6.0) | exakte Beträge | MIT |
-| IBAN-Code aus `plugin-iban` | BT-84 prüfen | MIT (siehe 10.2) |
-| optional später `github.com/pdfcpu/pdfcpu` | ZUGFeRD-PDF direkt lesen (siehe 10.4) | Apache-2.0 |
+| IBAN-Code aus `plugin-iban` (Kopie, siehe 10.2) | BT-84 prüfen | MIT |
 
 Alles andere aus der Standardbibliothek (`encoding/xml`, `html/template`, `embed`).
 
-## 10. Offene Fragen an den Maintainer
+## 10. Entscheidungen des Maintainers (2026-12-10)
 
-1. **Startzeitpunkt:** Die Roadmap empfiehlt neue Plugins nach 1.0, für `plugin-pdf` gilt „Start vor 1.0“
-   (runnel#567). Gilt das auch für P18? Vorschlag: E0–E4 jetzt (das Protokoll ist für `requires: ">=1.0"` bereits
-   festgelegt), Release 0.1.0 zeitgleich mit oder nach Runnel 1.0.
-2. **IBAN-Code teilen:** In `plugin-iban` liegt er unter `internal/iban` und ist von außen nicht importierbar. Optionen:
-   (a) in `plugin-iban` als öffentliches Paket `iban/` herauslösen (kleiner PR dort) und importieren – **Vorschlag**;
-   (b) kopieren mit Herkunftsvermerk; (c) eigenes Modul `runnelhq/go-iban`.
-3. **Beträge im Action-Output:** Text (exakt, Vorschlag) oder Zahl (bequemer in Ausdrücken, aber Rundung möglich)?
-4. **ZUGFeRD-PDF direkt annehmen?** Laut Roadmap holt `pdf.attachments` die XML. In Go könnte `einvoice.read` mit
-   `pdfcpu` auch direkt eine PDF lesen, solange P13 fehlt. Vorschlag: zunächst nicht (klare Grenze, kleinere
-   Angriffsfläche), PDF mit Hinweis auf `pdf.attachments` ablehnen; neu bewerten, falls P13 sich verzögert.
-5. **EXTENDED-Profil:** nur die Felder von EN 16931 lesen und Zusätzliches still ignorieren, oder eine Warnung in
-   `check`? Vorschlag: lesen wie EN 16931, `detect` meldet das Profil, `check` warnt einmal.
-6. **Testdaten:** Übernahme der KoSIT-Testsuite (Apache-2.0) ins Repository mit NOTICE – einverstanden? Beispiele von
-   FeRD nur nach Klärung der Bedingungen.
-7. **Issues:** Sollen E0–E7 als Issues in `runnelhq/plugin-einvoice` angelegt werden (Regel aus AGENTS.md: Issues sind
-   die einzige Quelle offener Schritte)? Und in der Plugin-Roadmap von Runnel die Sprache „Go“ für P18 eintragen?
+1. **Start jetzt.** Runnel 1.0 ist in Vorbereitung; das Plugin dient (wie weitere Plugins) auch zum Testen davon.
+   `requires: ">=1.0"`; Release 0.1.0 des Plugins, sobald E5 fertig ist.
+2. **IBAN-Code kopieren** aus `plugin-iban/internal/iban` nach `internal/iban` mit Herkunftsvermerk (Commit und
+   Version im Kopfkommentar). Später zusammenführen (z. B. öffentliches Paket in `plugin-iban`).
+3. **Beträge wählbar:** Option `amounts: text|number` an `einvoice.read` (und allen Actions mit Beträgen im Output),
+   **Standard `text`** (exakt, Punkt als Trennzeichen). `number` gibt JSON-Zahlen aus; die Referenz weist auf mögliche
+   Rundung hin. Transforms nutzen immer den Feldtyp `decimal`.
+4. **Nur XML.** Das Plugin arbeitet ausschließlich mit der XML; woher sie kommt, ist egal (Datei, Text aus einem
+   vorherigen Schritt). Bei ZUGFeRD holt ein Schritt davor die XML aus der PDF (`pdf.attachments`). Eine PDF als
+   Eingabe wird mit klarer Meldung und diesem Hinweis abgelehnt; kein `pdfcpu`.
+5. **Ja** zu den übrigen Vorschlägen: EXTENDED wie EN 16931 lesen, `detect` meldet das Profil, `check` warnt einmal;
+   KoSIT-Testsuite (Apache-2.0) mit NOTICE ins Repository; Schritte E0–E7 als Issues in `runnelhq/plugin-einvoice`.
+   Der Eintrag „Go“ für P18 in der Plugin-Roadmap von Runnel bleibt dem Maintainer (kein Zugriff aus dieser Sitzung).
