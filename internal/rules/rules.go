@@ -68,6 +68,7 @@ func Check(inv *invoice.Invoice, o Options) []Message {
 	c.payment()
 	c.totals()
 	c.decimals()
+	c.codes()
 	c.vat()
 	if o.Profile == ProfileXRechnung {
 		c.xrechnung()

@@ -178,7 +178,9 @@ so lässt sie sich nachschlagen und mit dem KoSIT-Validator vergleichen. Eigene 
  "format": {"supported": true, "syntax": "UBL", "profile": "XRECHNUNG", …}}
 ```
 
-- **Geprüft:** Pflichtangaben (`BR-01` bis `BR-65` ohne Codelisten), Summen und Steuern (`BR-CO-10` bis `BR-CO-18`,
+- **Geprüft:** Pflichtangaben (`BR-01` bis `BR-65`), Codelisten (`BR-CL-*`: Rechnungsart, Währung, Länder,
+  Zahlungsmittel, Steuerkategorien, Gründe für Nachlässe und Zuschläge, Befreiungsgründe, Einheiten, Schemata von
+  Kennungen und elektronischen Adressen; Herkunft der Werte in [internal/codelist](internal/codelist/README.md)), Summen und Steuern (`BR-CO-10` bis `BR-CO-18`,
   gerundet wie die amtlichen Regeln, Steuerbeträge mit der Toleranz von 1), Regeln je Steuerkategorie (S, Z, E, AE,
   K, G, O, L, M: `BR-S-*`, `BR-Z-*` …), höchstens zwei Nachkommastellen (`BR-DEC-*`), Dezimalzahlen mit Punkt
   (`EINV-DECIMAL`) und gültige Daten (`EINV-DATE`). Schwere `warning` haben Regeln, die die amtliche Prüfung als
@@ -189,7 +191,7 @@ so lässt sie sich nachschlagen und mit dem KoSIT-Validator vergleichen. Eigene 
   Anschrift, Zahlungsangaben passend zum Zahlungsmittel, Skonto-Syntax, IBAN-Prüfziffern als Warnung) und bei der
   Extension den Unterpositionen (`BR-DEX-02`, `BR-DEX-03`). MINIMUM und BASIC WL sind keine E-Rechnung: ein Fehler
   `EINV-PROFILE`, sonst nichts. EXTENDED wird wie EN 16931 geprüft, mit einer Warnung `EINV-PROFILE`.
-- **Noch nicht geprüft:** Codelisten (Währung, Einheiten, Ländercodes … `BR-CL-*`), Drittzahlungen der Extension
+- **Noch nicht geprüft:** Währung an jedem einzelnen Betrag (`BR-CL-03`), Drittzahlungen der Extension
   (`BR-DEX-09` … `14`), Anhänge, Regeln von Peppol. Leere XML-Elemente (z. B. `<cac:PayeeParty/>` ohne Inhalt) gelten
   als nicht vorhanden; die amtliche Prüfung meldet dort teils eine Regel mehr.
 - **Nicht unterstützte Dokumente** ergeben `valid: false` mit einem Fehler `EINV-FORMAT` (mit `failOnUnsupported`
