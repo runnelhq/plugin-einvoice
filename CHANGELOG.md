@@ -4,6 +4,9 @@
 
 ### Neu
 
+- `einvoice.lines` und `einvoice.taxes` (E3): Transforms, die je Datensatz eine Rechnung lesen (Pfad oder XML im
+  Feld) und je Position bzw. je Eintrag der Umsatzsteuer einen Datensatz weitergeben; Beträge als `decimal`, Daten als
+  `date`, Felder schon beim Entwurf bekannt; nicht lesbare Rechnungen auf den Fehler-Link.
 - `einvoice.read` (E2a): liest den Kopf einer E-Rechnung in CII nach den Begriffen der EN 16931 (Nummer, Daten,
   Referenzen, Verkäufer, Käufer, Zahlungsempfänger, Steuervertreter, Lieferung, Zahlung mit Konten, Karte, Lastschrift
   und Skonto, Nachlässe und Zuschläge, Steuern, Summen) mit Anzahl der Positionen und Format; Beträge als Text

@@ -77,7 +77,7 @@ func addDetect(p *runnel.Plugin) {
 			Limits: sourceLimits,
 		},
 		Run: func(_ context.Context, call *runnel.Call, c detectConfig) (any, error) {
-			data, lim, err := c.load(call)
+			data, lim, err := c.load(call.ProjectDir)
 			if err != nil {
 				return nil, err
 			}

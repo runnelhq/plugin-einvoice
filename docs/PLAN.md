@@ -184,9 +184,9 @@ Gemeinsame Eingabe aller Actions: genau eines von `path` (Datei, relativ zum Pro
 
 - **Beträge im Action-Output** wählbar mit `amounts: text|number`, Standard `text` (`"1190.00"`, exakt, Punkt als
   Trennzeichen; in Ausdrücken mit `decimal()` weiterrechnen). In Transforms immer Feldtyp `decimal` (siehe 10.3).
-- `einvoice.lines`/`taxes` als Transform mit Eingang (Datensätze aus `file.list` mit Pfad) **und** als Eingabe ohne
-  Eingang (fester `path`) – entschieden bei E3 nach den Regeln für Kategorien (`CategoryInput` nur ohne Eingang; ggf.
-  zwei Typen).
+- `einvoice.lines`/`taxes` als Transform mit Eingang (Datensätze aus `file.list` mit Pfad oder mit der XML als Text);
+  **entschieden bei E3:** keine Kategorie (verhält sich wie `transform`), keine zweite Variante als Eingabe mit festem
+  `path` – eine einzelne Datei liest `file.list` mit `pattern`. Das hält die Zahl der Typen klein.
 - Fehlerbilder klar: Datei fehlt / zu groß / kein XML / DOCTYPE / unbekanntes Format / ZUGFeRD 1.0 / PDF statt XML
   (Hinweis auf `pdf.attachments`).
 

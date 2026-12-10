@@ -35,8 +35,8 @@ type parsed struct {
 }
 
 // parse loads, detects and reads a document.
-func parse(call *runnel.Call, c detectConfig) (parsed, error) {
-	data, lim, err := c.load(call)
+func parse(projectDir string, c detectConfig) (parsed, error) {
+	data, lim, err := c.load(projectDir)
 	if err != nil {
 		return parsed{}, err
 	}
@@ -78,7 +78,7 @@ func addRead(p *runnel.Plugin) {
 			Limits: sourceLimits,
 		},
 		Run: func(_ context.Context, call *runnel.Call, c readConfig) (any, error) {
-			doc, err := parse(call, c.detectConfig)
+			doc, err := parse(call.ProjectDir, c.detectConfig)
 			if err != nil {
 				return nil, err
 			}
