@@ -92,6 +92,25 @@ links:
 	if code != 0 || !strings.Contains(out, `output PROFILE = "XRECHNUNG 3.0 CII"`) {
 		t.Fatalf("run: exit %d\n%s", code, out)
 	}
+	p.WriteFile("workflows/read.workflow.yaml", `kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: SUMMARY
+    value: "{{ results.read.output.number }} {{ results.read.output.seller.address.city }} {{ results.read.output.totals.due }} {{ results.read.output.lineCount }}"
+actions:
+  - id: start
+    type: core.start
+  - id: read
+    type: einvoice.read
+    with:
+      path: invoices/in.xml
+links:
+  - { from: start, to: read }
+`)
+	out, code = p.Run("workflows/read.workflow.yaml")
+	if code != 0 || !strings.Contains(out, `output SUMMARY = "123456XX [Seller city] 336.9 2"`) {
+		t.Fatalf("run read: exit %d\n%s", code, out)
+	}
 	p.WriteFile("invoices/order.xml", `<Order xmlns="urn:oasis:names:specification:ubl:schema:xsd:Order-2"/>`)
 	out, code = p.Run("workflows/detect.workflow.yaml", "FILE=invoices/order.xml")
 	if code != 1 || !strings.Contains(out, "no supported e-invoice") {

@@ -6,12 +6,13 @@ Pipelines, mit denselben Feldnamen für beide Syntaxen. Gebaut mit dem [Go-SDK](
 Es arbeitet nur lokal mit der XML – nichts wird gesendet, es braucht keine Connection.
 
 > **In Entwicklung.** Die Bausteine kommen Schritt für Schritt nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7);
-> fertig ist `einvoice.detect`. Ein Release gibt es noch nicht.
+> fertig sind `einvoice.detect` und `einvoice.read` (vorerst nur CII, UBL folgt mit E2b). Ein Release gibt es noch
+> nicht.
 
 | | |
 |---|---|
 | Namensraum | `einvoice` |
-| Actions | `einvoice.detect`; geplant: `einvoice.read`, `einvoice.check`, später `einvoice.view`, `einvoice.write` |
+| Actions | `einvoice.detect`, `einvoice.read`; geplant: `einvoice.check`, später `einvoice.view`, `einvoice.write` |
 | Transforms (geplant) | `einvoice.lines`, `einvoice.taxes` |
 | Runnel | ab 1.0 (`requires: ">=1.0"`) |
 | Lizenz | MIT |
@@ -109,6 +110,49 @@ Ergebnis (`results.detect.output`):
 
 `supported` ist `false` (Grund in `error`) für ZUGFeRD 1.0, andere Versionen von CII als D16B, Dokumente ohne oder mit
 unbekannter Kennung der Spezifikation (BT-24) und andere XML-Dokumente (z. B. eine Bestellung).
+
+### `einvoice.read` – Rechnung lesen
+
+Liest den Kopf einer E-Rechnung mit den Begriffen der EN 16931: Nummer, Daten, Referenzen, Verkäufer und Käufer,
+Zahlung, Nachlässe und Zuschläge, Steuern und Summen – mit denselben Namen für CII und UBL. Die Positionen liefert
+der Transform `einvoice.lines` (E3); hier steht nur ihre Anzahl.
+
+```yaml
+- id: read
+  type: einvoice.read
+  with:
+    path: ${FILE}
+    failOnUnsupported: true
+    amounts: text             # Standard; number: Beträge als Zahl
+```
+
+Auszug aus dem Ergebnis (`results.read.output`):
+
+```json
+{"number": "RE-2026-0001", "date": "2026-12-01", "typeCode": "380", "currency": "EUR", "dueDate": "2026-12-31",
+ "buyerReference": "04011000-12345-03", "orderReference": "4711",
+ "seller": {"name": "Muster GmbH", "vatId": "DE123456789", "taxNumber": "123/456/789",
+            "address": {"line1": "Hauptstr. 1", "city": "Berlin", "postalCode": "10115", "country": "DE"}, …},
+ "buyer": {…},
+ "payment": {"meansCode": "58", "reference": "RE-2026-0001", "iban": "DE02120300000000202051", "bic": "BYLADEM1001",
+             "accounts": […], "discounts": [{"days": "14", "percent": "2.00", "base": ""}], …},
+ "totals": {"lineTotal": "1000.00", "net": "1000.00", "tax": "190.00", "gross": "1190.00", "due": "1190.00", …},
+ "taxes": [{"category": "S", "rate": "19.00", "base": "1000.00", "amount": "190.00", …}],
+ "lineCount": 3,
+ "format": {"supported": true, "syntax": "CII", "profile": "XRECHNUNG", "version": "3.0", …}}
+```
+
+- **Felder:** alle Begriffe des Kopfs der EN 16931 (BT-1 bis BT-121 ohne Positionen und Anhänge); die vollständige
+  Liste mit BT-Nummern steht in der Hilfe des Editors (Referenz der Action). Fehlt ein Wert in der Rechnung, ist das
+  Feld leer (`""`, Listen `[]`).
+- **Beträge, Mengen, Prozente** stehen standardmäßig als Text, genau wie in der Rechnung (`"1190.00"`); in Ausdrücken
+  mit `decimal()` weiterrechnen. Mit `amounts: number` kommen sie als Zahl (leere als `null`); dabei kann Runnel
+  beim Rechnen runden.
+- **Daten** als `YYYY-MM-DD` (CII schreibt `YYYYMMDD`).
+- **Skonto:** Zahlungsbedingungen in der Syntax der XRechnung (`#SKONTO#TAGE=14#PROZENT=2.00#`) stehen zusätzlich
+  zerlegt in `payment.discounts`.
+- **Nicht unterstützte Dokumente** (siehe `einvoice.detect`): ohne `failOnUnsupported` ein Ergebnis mit leeren Feldern
+  und `format.supported: false`.
 
 ## Sicherheit
 
