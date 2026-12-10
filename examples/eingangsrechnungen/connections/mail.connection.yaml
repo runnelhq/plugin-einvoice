@@ -1,0 +1,14 @@
+# Mailserver für Meldungen zu fehlerhaften Rechnungen; nur genutzt, wenn MAIL_TO gesetzt ist.
+# Zum Ausprobieren ein Testserver auf diesem Rechner (z. B. Mailpit), für einen echten Server
+# tls: starttls, port 587, user und password: ${secret:smtp-password}.
+kind: Connection
+apiVersion: runnel/v1
+description: Mailserver
+type: smtp
+with:
+  host: ${SMTP_HOST}
+  port: ${SMTP_PORT}
+  tls: none
+  auth: none
+  from: Rechnungseingang <rechnungen@example.com>
+  timeout: 10s

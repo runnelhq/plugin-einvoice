@@ -5,8 +5,10 @@ XRechnung, ZUGFeRD/Factur-X und Peppol BIS Billing in den XML-Syntaxen CII und U
 Pipelines, mit denselben Feldnamen für beide Syntaxen. Gebaut mit dem [Go-SDK](https://github.com/runnelhq/sdk-go).
 Es arbeitet nur lokal mit der XML – nichts wird gesendet, es braucht keine Connection.
 
-> **In Entwicklung.** Die Bausteine kommen Schritt für Schritt nach dem [Plan](docs/PLAN.md) (Issues E1 bis E7);
-> fertig sind `einvoice.detect`, `einvoice.read`, `einvoice.check`, `einvoice.lines` und `einvoice.taxes`. Ein Release gibt es noch nicht.
+> **Stand 0.1.0:** lesen und prüfen – `einvoice.detect`, `einvoice.read`, `einvoice.check`, `einvoice.lines` und
+> `einvoice.taxes`. Ansicht (`einvoice.view`) und Erzeugen (`einvoice.write`) folgen nach dem [Plan](docs/PLAN.md)
+> (E6, E7). Ein vollständiges Beispiel liegt in [`examples/eingangsrechnungen`](examples/eingangsrechnungen/README.md):
+> Ordner lesen, prüfen, in SQLite ablegen, bei Fehlern eine Mail.
 
 | | |
 |---|---|

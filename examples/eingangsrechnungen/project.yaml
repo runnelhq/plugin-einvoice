@@ -1,0 +1,14 @@
+# Beispiel: Eingangsrechnungen eines Ordners lesen, prüfen und in einer Datenbank ablegen.
+#   runnel run -v workflows/eingang.workflow.yaml
+# Braucht das Plugin einvoice unter plugins/einvoice (siehe README.md).
+kind: Project
+apiVersion: runnel/v1
+name: eingangsrechnungen
+description: Liest und prüft E-Rechnungen (XRechnung, ZUGFeRD-XML) und legt sie in SQLite ab
+variables:
+  # Ordner mit den Rechnungen (XML)
+  EINGANG: eingang
+  # Empfänger für Meldungen zu fehlerhaften Rechnungen; leer: nur ins Protokoll
+  MAIL_TO: ""
+  SMTP_HOST: localhost
+  SMTP_PORT: "1025"
